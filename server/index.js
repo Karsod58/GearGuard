@@ -198,13 +198,14 @@ app.get('/api/equipment/by-employee', authenticateToken, async (req, res) => {
 
 app.post('/api/equipment', async (req, res) => {
   try {
-    const { name, serialNumber, department, location, maintenanceTeamId } = req.body;
+    const { name, serialNumber, department, location, category, maintenanceTeamId } = req.body;
     const equipment = await prisma.equipment.create({
       data: {
         name,
         serialNumber,
         department,
         location,
+        category,
         maintenanceTeamId
       },
       include: {
