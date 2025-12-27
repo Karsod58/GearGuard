@@ -1,0 +1,85 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  name      String
+  role      String   @default("USER") // USER, ADMIN, TECHNICIAN
+  maintenanceTeamId String? // Link technicians to teams
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  maintenanceTeam         MaintenanceTeam? @relation(fields: [maintenanceTeamId], references: [id])
+  assignedRequests        MaintenanceRequest[]
+  assignedEquipment       Equipment[] // Equipment assigned to this employee
+  defaultTechnicianFor    Equipment[] @relation("DefaultTechnician") // Equipment where this user is default technician
+
+  @@map("users")
+}
+
+model Equipment {
+  id                String              @id @default(cuid())
+  name              String
+  serialNumber      String              @unique
+  department        String
+  location          String
+  category          String              // e.g., "Printer", "Generator", "HVAC", etc.
+  purchaseDate      DateTime?           // When was it purchased
+  warrantyExpiry    DateTime?           // Warranty expiration date
+  assignedEmployeeId String?            // Employee responsible for this equipment
+  maintenanceTeamId String
+  defaultTechnicianId String?           // Default technician assigned
+  scrapped          Boolean             @default(false)
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+  
+  maintenanceTeam     MaintenanceTeam     @relation(fields: [maintenanceTeamId], references: [id])
+  assignedEmployee    User?               @relation(fields: [assignedEmployeeId], references: [id])
+  defaultTechnician   User?               @relation("DefaultTechnician", fields: [defaultTechnicianId], references: [id])
+  maintenanceRequests MaintenanceRequest[]
+
+  @@map("equipment")
+}
+
+model MaintenanceTeam {
+  id        String      @id @default(cuid())
+  name      String      @unique
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+  
+  members             User[]              // Team members
+  equipment           Equipment[]
+  maintenanceRequests MaintenanceRequest[]
+
+  @@map("maintenance_teams")
+}
+
+model MaintenanceRequest {
+  id                String           @id @default(cuid())
+  subject           String
+  type              String           // CORRECTIVE or PREVENTIVE
+  status            String           @default("NEW") // NEW, IN_PROGRESS, REPAIRED, SCRAP
+  equipmentId       String
+  maintenanceTeamId String
+  assignedTechnician String?
+  assignedUserId    String?          // Link to User who assigned themselves
+  scheduledDate     DateTime?
+  duration          Float?           @default(0) // Duration in hours (same as hoursSpent but clearer naming)
+  completedAt       DateTime?        // When moved to REPAIRED
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+  
+  equipment         Equipment        @relation(fields: [equipmentId], references: [id])
+  maintenanceTeam   MaintenanceTeam  @relation(fields: [maintenanceTeamId], references: [id])
+  assignedUser      User?            @relation(fields: [assignedUserId], references: [id])
+
+  @@map("maintenance_requests")
+}

@@ -1,0 +1,51 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-gradient-to-br from-slate-50 via-blue-50/30 to-indigo-50/30 text-slate-900;
+  }
+}
+
+@layer components {
+  .card {
+    @apply bg-white/60 backdrop-blur-sm rounded-xl shadow-sm border border-white/20 p-6;
+  }
+  
+  .btn-primary {
+    @apply bg-slate-700 hover:bg-slate-800 text-white px-4 py-2 rounded-lg font-medium transition-all shadow-sm hover:shadow-md;
+  }
+  
+  .btn-secondary {
+    @apply bg-white/80 hover:bg-white text-slate-700 px-4 py-2 rounded-lg font-medium transition-all border border-slate-200 hover:border-slate-300 shadow-sm;
+  }
+  
+  .status-badge {
+    @apply px-3 py-1 rounded-full text-xs font-medium;
+  }
+  
+  .status-new {
+    @apply bg-blue-50 text-blue-700 border border-blue-100;
+  }
+  
+  .status-in-progress {
+    @apply bg-amber-50 text-amber-700 border border-amber-100;
+  }
+  
+  .status-repaired {
+    @apply bg-emerald-50 text-emerald-700 border border-emerald-100;
+  }
+  
+  .status-scrap {
+    @apply bg-red-50 text-red-700 border border-red-100;
+  }
+
+  .input-field {
+    @apply w-full px-4 py-3 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-500 focus:border-transparent transition-all bg-white/80 backdrop-blur-sm;
+  }
+
+  .select-field {
+    @apply w-full px-4 py-3 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-500 focus:border-transparent transition-all bg-white/80 backdrop-blur-sm;
+  }
+}
